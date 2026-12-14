@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Hello, World!</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+      <h1 class="title">Hello World!</h1>
+      <p id="currentTime"></p>
+      <script src="script.js"></script>
+  </body>
+</html><!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Flipbook Panduan — Tangkap Bintang</title>
+  <style>
+    :root {
+      --bg-dark: #090d1f;
+      --bg-mid: #16224a;
+      --paper-light: #fdfbf5;
+      --paper-warm: #f5efe0;
+      --ink-main: #182038;
+      --ink-muted: #526080;
+      --accent-gold: #e69500;
+      --accent-blue: #1d70b8;
+      --accent-red: #d9384e;
+      --accent-teal: #0d8a72;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at top, var(--bg-mid) 0%, var(--bg-dark) 72%, #050711 100%);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink-main);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));
+      gap: 10px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      width: 100%;
+      max-width: 940px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #ffffff;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ffd166, #f77f00);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 6px 16px rgba(247, 127, 0, 0.35);
+    }
+
+    .brand h1 {
+      font-size: clamp(15px, 3.6vw, 19px);
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      font-size: 11px;
+      color: #b8c4e6;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, .top-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    select option {
+      background: #131c3b;
+      color: #ffffff;
+    }
+
+    .top-btn:hover, select:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .top-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Stage */
+    .stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      max-width: 940px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 2200px;
+      min-height: 0;
+    }
+
+    /* Desktop Spread Book */
+    .book-desktop {
+      position: relative;
+      width: 100%;
+      max-width: 880px;
+      height: min(560px, 100%);
+      display: flex;
+      border-radius: 16px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(255, 255, 255, 0.08);
+      background: #231b12;
+      padding: 10px;
+    }
+
+    .spine {
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      left: 50%;
+      width: 24px;
+      transform: translateX(-50%);
+      background: linear-gradient(to right, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.36) 48%, rgba(255, 255, 255, 0.14) 52%, rgba(0, 0, 0, 0.04));
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .sheet-half {
+      flex: 1;
+      height: 100%;
+      background: linear-gradient(to right, var(--paper-warm), var(--paper-light) 14%);
+      overflow-y: auto;
+      padding: 24px 26px 28px;
+      position: relative;
+    }
+
+    .sheet-half.left {
+      border-radius: 10px 0 0 10px;
+      background: linear-gradient(to left, #e8dec8, var(--paper-light) 12%);
+      box-shadow: inset -12px 0 20px -14px rgba(0, 0, 0, 0.25);
+    }
+
+    .sheet-half.right {
+      border-radius: 0 10px 10px 0;
+      box-shadow: inset 12px 0 20px -14px rgba(0, 0, 0, 0.22);
+    }
+
+    /* 3D Flipping Leaf Overlay */
+    .flip-leaf {
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      width: calc(50% - 10px);
+      transform-style: preserve-3d;
+      transform-origin: left center;
+      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 15;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .flip-leaf.forward {
+      left: 50%;
+      transform-origin: left center;
+      opacity: 1;
+      transform: rotateY(0deg);
+    }
+
+    .flip-leaf.forward.animating {
+      transform: rotateY(-180deg);
+    }
+
+    .flip-leaf.backward {
+      left: 10px;
+      transform-origin: right center;
+      opacity: 1;
+      transform: rotateY(0deg);
+    }
+
+    .flip-leaf.backward.animating {
+      transform: rotateY(180deg);
+    }
+
+    .leaf-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: linear-gradient(135deg, var(--paper-light), var(--paper-warm));
+      border-radius: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      border: 1px solid rgba(0, 0, 0, 0.07);
+    }
+
+    .leaf-face.back {
+      transform: rotateY(180deg);
+      background: linear-gradient(225deg, var(--paper-light), var(--paper-warm));
+    }
+
+    /* Mobile Single-Page Flip Card */
+    .book-mobile {
+      display: none;
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      height: 100%;
+      border-radius: 18px;
+      background: linear-gradient(180deg, var(--paper-light), var(--paper-warm));
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    .book-mobile.flip-next {
+      transform: rotateY(-90deg) scale(0.96);
+      opacity: 0.4;
+    }
+
+    .book-mobile.flip-prev {
+      transform: rotateY(90deg) scale(0.96);
+      opacity: 0.4;
+    }
+
+    .mobile-scroll {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      padding: 20px 18px 26px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @media (max-width: 760px) {
+      .book-desktop {
+        display: none;
+      }
+      .book-mobile {
+        display: block;
+      }
+    }
+
+    /* Page Typography & Components */
+    .page-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent-blue);
+      background: rgba(29, 112, 184, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .page-title {
+      font-size: clamp(19px, 4.5vw, 24px);
+      font-weight: 800;
+      color: var(--ink-main);
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+
+    .page-desc {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #111b3f, #223575);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 24px rgba(17, 27, 63, 0.22);
+    }
+
+    .hero-banner h3 {
+      font-size: 18px;
+      margin-bottom: 6px;
+      color: #ffd166;
+    }
+
+    .hero-banner p {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #dce4ff;
+    }
+
+    .info-card {
+      background: #ffffff;
+      border: 1px solid rgba(24, 32, 56, 0.1);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 12px rgba(24, 32, 56, 0.05);
+    }
+
+    .info-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .pill-gold { color: #b87300; background: #fff4d6; padding: 2px 8px; border-radius: 999px; font-size: 11px; }
+    .pill-blue { color: #125694; background: #dff0ff; padding: 2px 8px; border-radius: 999px; font-size: 11px; }
+    .pill-red  { color: #a81e33; background: #ffe0e5; padding: 2px 8px; border-radius: 999px; font-size: 11px; }
+
+    .info-card p {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    /* Video / Animation Tutorial Box */
+    .video-box {
+      background: #0b1024;
+      border-radius: 14px;
+      padding: 10px;
+      color: #ffffff;
+      box-shadow: 0 12px 28px rgba(11, 16, 36, 0.28);
+    }
+
+    .video-canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #070b1c;
+    }
+
+    #tutorialVideoCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    .video-caption-bar {
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      color: #ffd166;
+      font-weight: 600;
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+    }
+
+    .video-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .v-btn {
+      background: #ffd166;
+      color: #11162c;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .v-btn.secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .timeline-bar {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .timeline-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4cc9f0, #ffd166);
+      transition: width 0.08s linear;
+    }
+
+    .scene-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .scene-pill {
+      background: rgba(255, 255, 255, 0.09);
+      color: #d6e0ff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .scene-pill.active {
+      background: #4cc9f0;
+      color: #091024;
+      font-weight: 700;
+      border-color: #4cc9f0;
+    }
+
+    /* Interactive Control Simulator */
+    .sim-box {
+      background: #0d1530;
+      border-radius: 14px;
+      padding: 12px;
+      color: #ffffff;
+      margin-top: 8px;
+    }
+
+    #simCanvas {
+      width: 100%;
+      height: 140px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #091026, #162452);
+      display: block;
+      touch-action: none;
+    }
+
+    .sim-pad {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 8px;
+    }
+
+    .sim-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .sim-btn:active {
+      background: #72efdd;
+      color: #0a1026;
+    }
+
+    .tip-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tip-list li {
+      background: #ffffff;
+      border-left: 4px solid var(--accent-teal);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--ink-main);
+      line-height: 1.45;
+    }
+
+    .page-footer-num {
+      margin-top: 16px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      width: 100%;
+      max-width: 940px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #ffffff;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      background: linear-gradient(135deg, #ffd166, #f77f00);
+      color: #11162c;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(247, 127, 0, 0.3);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .page-indicator {
+      font-size: 13px;
+      font-weight: 700;
+      color: #dce4ff;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">📖</div>
+      <div>
+        <h1>Flipbook Panduan: Tangkap Bintang</h1>
+        <p>Tutorial Interaktif &amp; Animasi Video Multi-Perangkat</p>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <select id="chapterSelect" aria-label="Pilih Bab">
+        <option value="0">Hal. 1 — Sampul &amp; Pengantar</option>
+        <option value="1">Hal. 2 — Video Tutorial Animasi</option>
+        <option value="2">Hal. 3 — Bintang &amp; Meteor</option>
+        <option value="3">Hal. 4 — Simulator Kontrol</option>
+        <option value="4">Hal. 5 — Level, Nyawa &amp; Jeda</option>
+        <option value="5">Hal. 6 — Strategi Skor Tinggi</option>
+      </select>
+      <button class="top-btn" id="soundToggleBtn" title="Suara Balik Halaman">🔊 Suara</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <!-- Desktop 2-Page Spread -->
+    <section class="book-desktop" id="bookDesktop" aria-label="Buku Panduan Desktop">
+      <div class="spine"></div>
+      <div class="sheet-half left" id="leftPage"></div>
+      <div class="sheet-half right" id="rightPage"></div>
+
+      <div class="flip-leaf" id="flipLeaf">
+        <div class="leaf-face front" id="leafFront"></div>
+        <div class="leaf-face back" id="leafBack"></div>
+      </div>
+    </section>
+
+    <!-- Mobile Single-Page Flip -->
+    <section class="book-mobile" id="bookMobile" aria-label="Buku Panduan Mobile">
+      <div class="mobile-scroll" id="mobilePage"></div>
+    </section>
+  </main>
+
+  <footer class="bottom-nav">
+    <button class="nav-btn" id="prevBtn">◀ Sebelumnya</button>
+    <div class="page-indicator" id="pageIndicator">Halaman 1–2 / 6</div>
+    <button class="nav-btn" id="nextBtn">Berikutnya ▶</button>
+  </footer>
+
+  <script>
+    const pages = [
+      {
+        tag: 'Bab 1 • Pengantar',
+        title: 'Selamat Datang di Tangkap Bintang',
+        html: `
+          <div class="hero-banner">
+            <h3>⭐ Tangkap Bintang (Multi-Perangkat)</h3>
+            <p>Game arcade kasual ringan yang bisa dimainkan langsung di HP, tablet, maupun komputer tanpa instalasi tambahan.</p>
+          </div>
+          <p class="page-desc">
+            Tugasmu sederhana: gerakkan balok penangkap cahaya di bagian bawah layar untuk mengumpulkan bintang jatuh sambil menghindari meteor panas yang mengurangi nyawa.
+          </p>
+          <div class="info-card">
+            <div class="info-card-head"><span>📱 Kompatibel Semua Layar</span><span class="pill-blue">Responsif</span></div>
+            <p>Menyesuaikan ukuran layar HP (portrait/landscape), tablet, dan monitor desktop secara otomatis.</p>
+          </div>
+          <div class="info-card">
+            <div class="info-card-head"><span>🔊 Efek Audio Bawaan</span><span class="pill-gold">Web Audio</span></div>
+            <p>Menghasilkan efek suara saat menangkap bintang, terkena meteor, dan getaran singkat di perangkat pendukung.</p>
+          </div>
+        `
+      },
+      {
+        tag: 'Bab 2 • Video Animasi',
+        title: 'Video Panduan Singkat (18 Detik)',
+        html: `
+          <p class="page-desc">
+            Tonton animasi simulasi gameplay di bawah ini untuk melihat alur kontrol, perolehan poin, bahaya meteor, dan kenaikan level.
+          </p>
+          <div class="video-box">
+            <div class="video-canvas-wrap">
+              <canvas id="tutorialVideoCanvas" width="480" height="300"></canvas>
+            </div>
+            <div class="video-caption-bar" id="videoCaption">
+              Adegan 1: Geser penangkap ke kiri dan kanan untuk bersiap.
+            </div>
+            <div class="video-controls">
+              <button class="v-btn" id="vidPlayBtn">⏸ Jeda</button>
+              <button class="v-btn secondary" id="vidReplayBtn">↺ Ulang</button>
+              <div class="timeline-bar" id="vidTimeline" title="Klik untuk melompat ke detik tertentu">
+                <div class="timeline-fill" id="vidTimelineFill"></div>
+              </div>
+            </div>
+            <div class="scene-pills" id="scenePills">
+              <button class="scene-pill active" data-t="0">1. Kontrol</button>
+              <button class="scene-pill" data-t="4.5">2. Bintang +10</button>
+              <button class="scene-pill" data-t="9">3. Biru +30</button>
+              <button class="scene-pill" data-t="13.5">4. Meteor &amp; Level</button>
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: 'Bab 3 • Objek Permainan',
+        title: 'Kenali Bintang & Meteor',
+        html: `
+          <p class="page-desc">
+            Setiap objek yang jatuh dari langit memiliki nilai poin atau risiko yang berbeda. Prioritaskan bintang dan hindari meteor!
+          </p>
+          <div class="info-card">
+            <div class="info-card-head"><span>⭐ Bintang Emas</span><span class="pill-gold">+10 Poin</span></div>
+            <p>Objek utama yang paling sering muncul. Kecepatannya stabil dan sangat cocok untuk mengumpulkan poin awal.</p>
+          </div>
+          <div class="info-card">
+            <div class="info-card-head"><span>💎 Bintang Biru Langka</span><span class="pill-blue">+30 Poin</span></div>
+            <p>Muncul lebih jarang dengan gerak sedikit lebih cepat. Menangkapnya memberi lonjakan skor besar sekaligus mempercepat naik level.</p>
+          </div>
+          <div class="info-card">
+            <div class="info-card-head"><span>☄️ Meteor Panas</span><span class="pill-red">-1 Nyawa</span></div>
+            <p>Berwarna gelap dengan ekor api. Jika menyentuh penangkap, nyawa berkurang 1 dan layar bergetar. Nyawa habis = Game Over.</p>
+          </div>
+        `
+      },
+      {
+        tag: 'Bab 4 • Praktik Kontrol',
+        title: 'Simulator Kontrol Langsung',
+        html: `
+          <p class="page-desc">
+            Coba gerakkan penangkap di kotak simulasi di bawah ini menggunakan geser jari/mouse, tombol panah kiri/kanan, atau keyboard <code>◀</code> <code>▶</code>.
+          </p>
+          <div class="sim-box">
+            <canvas id="simCanvas" width="400" height="140"></canvas>
+            <div class="sim-pad">
+              <button class="sim-btn" id="simLeftBtn">◀ Kiri</button>
+              <button class="sim-btn" id="simRightBtn">Kanan ▶</button>
+            </div>
+          </div>
+        `
+      },
+      {
+        tag: 'Bab 5 • Aturan Main',
+        title: 'Level, Nyawa & Fitur Jeda',
+        html: `
+          <div class="info-card">
+            <div class="info-card-head"><span>📈 Kenaikan Level Otomatis</span><span class="pill-blue">Tiap 100 Poin</span></div>
+            <p>Setiap skor bertambah 100 poin, level naik (+1). Kecepatan jatuh objek dan frekuensi kemunculan meteor akan meningkat bertahap.</p>
+          </div>
+          <div class="info-card">
+            <div class="info-card-head"><span>♥ Sistem 3 Nyawa</span><span class="pill-red">Maks. 3 ♥</span></div>
+            <p>Kamu memulai permainan dengan 3 nyawa. Bila ketiganya habis akibat meteor, skor akhir dan rekor tertinggi (<i>High Score</i>) akan ditampilkan.</p>
+          </div>
+          <div class="info-card">
+            <div class="info-card-head"><span>⏸️ Tombol Jeda &amp; Auto-Pause</span><span class="pill-gold">Praktis</span></div>
+            <p>Tekan tombol <b>⏸️</b> atau tombol <b>P / Esc</b> di keyboard untuk menjeda. Game juga otomatis terjeda saat kamu pindah tab atau mengunci HP.</p>
+          </div>
+        `
+      },
+      {
+        tag: 'Bab 6 • Tips Pro',
+        title: 'Strategi Meraih Skor Tinggi',
+        html: `
+          <ul class="tip-list">
+            <li><b>Utamakan Keselamatan:</b> Jangan memaksakan mengejar bintang di ujung layar jika ada meteor di jalurnya; kehilangan 1 nyawa jauh lebih merugikan.</li>
+            <li><b>Posisi Tengah Siaga:</b> Kembalikan penangkap ke area tengah setelah mengambil bintang di pinggir agar waktu reaksi ke dua sisi seimbang.</li>
+            <li><b>Manfaatkan Bintang Biru (+30):</b> Bintang biru membantu mempercepat pencapaian kelipatan 100 poin sebelum kecepatan meteor makin tinggi.</li>
+            <li><b>Pilih Kontrol Ternyaman:</b> Gunakan geser langsung untuk perpindahan cepat, atau tombol virtual <code>◀</code> <code>▶</code> / keyboard untuk langkah presisi.</li>
+          </ul>
+        `
+      }
+    ];
+
+    const leftPageEl = document.getElementById('leftPage');
+    const rightPageEl = document.getElementById('rightPage');
+    const mobilePageEl = document.getElementById('mobilePage');
+    const bookMobileEl = document.getElementById('bookMobile');
+    const flipLeafEl = document.getElementById('flipLeaf');
+    const leafFrontEl = document.getElementById('leafFront');
+    const leafBackEl = document.getElementById('leafBack');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const pageIndicator = document.getElementById('pageIndicator');
+    const chapterSelect = document.getElementById('chapterSelect');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const stageEl = document.getElementById('stage');
+
+    let currentSpread = 0; // Desktop: 0 (hal 1-2), 2 (hal 3-4), 4 (hal 5-6)
+    let currentMobilePage = 0; // Mobile: 0..5
+    let isFlipping = false;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    // Video tutorial state
+    const VIDEO_DURATION = 18;
+    let vidTime = 0;
+    let vidPlaying = true;
+    let vidCanvas = null;
+    let vidCtx = null;
+    let vidCaptionEl = null;
+    let vidPlayBtn = null;
+    let vidTimelineFill = null;
+
+    // Simulator state
+    let simCanvas = null;
+    let simCtx = null;
+    let simPlayerX = 200;
+    let simTargetX = null;
+    let simMoveLeft = false;
+    let simMoveRight = false;
+
+    function isMobileView() {
+      return window.innerWidth <= 760;
+    }
+
+    function playPageFlipSound() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const bufferSize = Math.floor(audioCtx.sampleRate * 0.14);
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          const env = Math.sin((i / bufferSize) * Math.PI);
+          data[i] = (Math.random() * 2 - 1) * env * 0.25;
+        }
+
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1100, now);
+        filter.frequency.exponentialRampToValueAtTime(2400, now + 0.12);
+        filter.Q.value = 1.4;
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start(now);
+      } catch (_) {}
+    }
+
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.textContent = soundEnabled ? '🔊 Suara' : '🔇 Bisu';
+      if (soundEnabled) playPageFlipSound();
+    });
+
+    function renderSinglePageHTML(pageIdx) {
+      const p = pages[pageIdx];
+      return `
+        <div class="page-tag">${p.tag}</div>
+        <h2 class="page-title">${p.title}</h2>
+        ${p.html}
+        <div class="page-footer-num">— Halaman ${pageIdx + 1} dari ${pages.length} —</div>
+      `;
+    }
+
+    function bindInteractiveWidgets() {
+      // Video Canvas Widgets
+      vidCanvas = document.getElementById('tutorialVideoCanvas');
+      vidCaptionEl = document.getElementById('videoCaption');
+      vidPlayBtn = document.getElementById('vidPlayBtn');
+      vidTimelineFill = document.getElementById('vidTimelineFill');
+      const vidReplayBtn = document.getElementById('vidReplayBtn');
+      const vidTimeline = document.getElementById('vidTimeline');
+      const scenePills = document.querySelectorAll('.scene-pill');
+
+      if (vidCanvas) {
+        vidCtx = vidCanvas.getContext('2d');
+        vidCanvas.addEventListener('click', () => {
+          vidPlaying = !vidPlaying;
+          if (vidPlayBtn) vidPlayBtn.textContent = vidPlaying ? '⏸ Jeda' : '▶ Putar';
+        });
+      }
+      if (vidPlayBtn) {
+        vidPlayBtn.textContent = vidPlaying ? '⏸ Jeda' : '▶ Putar';
+        vidPlayBtn.addEventListener('click', () => {
+          vidPlaying = !vidPlaying;
+          vidPlayBtn.textContent = vidPlaying ? '⏸ Jeda' : '▶ Putar';
+        });
+      }
+      if (vidReplayBtn) {
+        vidReplayBtn.addEventListener('click', () => {
+          vidTime = 0;
+          vidPlaying = true;
+          if (vidPlayBtn) vidPlayBtn.textContent = '⏸ Jeda';
+        });
+      }
+      if (vidTimeline) {
+        vidTimeline.addEventListener('click', (e) => {
+          const rect = vidTimeline.getBoundingClientRect();
+          const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          vidTime = ratio * VIDEO_DURATION;
+        });
+      }
+      scenePills.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          vidTime = Number(btn.dataset.t || 0);
+          vidPlaying = true;
+          if (vidPlayBtn) vidPlayBtn.textContent = '⏸ Jeda';
+        });
+      });
+
+      // Simulator Canvas Widgets
+      simCanvas = document.getElementById('simCanvas');
+      const simLeftBtn = document.getElementById('simLeftBtn');
+      const simRightBtn = document.getElementById('simRightBtn');
+
+      if (simCanvas) {
+        simCtx = simCanvas.getContext('2d');
+        const updateSimPointer = (clientX) => {
+          const rect = simCanvas.getBoundingClientRect();
+          const scaleX = simCanvas.width / Math.max(1, rect.width);
+          simTargetX = (clientX - rect.left) * scaleX;
+        };
+        simCanvas.addEventListener('pointerdown', (e) => updateSimPointer(e.clientX));
+        simCanvas.addEventListener('pointermove', (e) => {
+          if (e.buttons > 0 || e.pointerType === 'touch') updateSimPointer(e.clientX);
+        });
+      }
+
+      const bindSimBtn = (btn, dir) => {
+        if (!btn) return;
+        const down = (e) => {
+          e.preventDefault();
+          simTargetX = null;
+          if (dir === 'left') simMoveLeft = true;
+          else simMoveRight = true;
+        };
+        const up = () => {
+          if (dir === 'left') simMoveLeft = false;
+          else simMoveRight = false;
+        };
+        btn.addEventListener('pointerdown', down);
+        btn.addEventListener('pointerup', up);
+        btn.addEventListener('pointerleave', up);
+        btn.addEventListener('pointercancel', up);
+      };
+
+      bindSimBtn(simLeftBtn, 'left');
+      bindSimBtn(simRightBtn, 'right');
+    }
+
+    function updateNavigationUI() {
+      if (isMobileView()) {
+        prevBtn.disabled = currentMobilePage <= 0;
+        nextBtn.disabled = currentMobilePage >= pages.length - 1;
+        pageIndicator.textContent = `Halaman ${currentMobilePage + 1} / ${pages.length}`;
+        chapterSelect.value = String(currentMobilePage);
+      } else {
+        prevBtn.disabled = currentSpread <= 0;
+        nextBtn.disabled = currentSpread >= pages.length - 2;
+        pageIndicator.textContent = `Halaman ${currentSpread + 1}–${currentSpread + 2} / ${pages.length}`;
+        chapterSelect.value = String(currentSpread);
+      }
+    }
+
+    function renderBooks(instant = true) {
+      leftPageEl.innerHTML = renderSinglePageHTML(currentSpread);
+      rightPageEl.innerHTML = renderSinglePageHTML(Math.min(pages.length - 1, currentSpread + 1));
+
+      if (instant) {
+        mobilePageEl.innerHTML = renderSinglePageHTML(currentMobilePage);
+      }
+      bindInteractiveWidgets();
+      updateNavigationUI();
+    }
+
+    function goToPage(targetIndex, direction = 'next') {
+      if (isFlipping) return;
+      const clamped = Math.max(0, Math.min(pages.length - 1, targetIndex));
+
+      if (isMobileView()) {
+        if (clamped === currentMobilePage) return;
+        isFlipping = true;
+        playPageFlipSound();
+        const animClass = direction === 'next' ? 'flip-next' : 'flip-prev';
+        bookMobileEl.classList.add(animClass);
+        setTimeout(() => {
+          currentMobilePage = clamped;
+          mobilePageEl.innerHTML = renderSinglePageHTML(currentMobilePage);
+          mobilePageEl.scrollTop = 0;
+          bindInteractiveWidgets();
+          updateNavigationUI();
+          bookMobileEl.classList.remove('flip-next', 'flip-prev');
+          isFlipping = false;
+        }, 220);
+        return;
+      }
+
+      const targetSpread = clamped % 2 === 0 ? clamped : clamped - 1;
+      if (targetSpread === currentSpread) return;
+
+      isFlipping = true;
+      playPageFlipSound();
+
+      const forward = targetSpread > currentSpread;
+      flipLeafEl.className = 'flip-leaf ' + (forward ? 'forward' : 'backward');
+
+      if (forward) {
+        leafFrontEl.innerHTML = `<h3>Hal. ${currentSpread + 2}</h3><p style="font-size:13px;color:#526080;margin-top:8px;">${pages[currentSpread + 1].title}</p>`;
+        leafBackEl.innerHTML = `<h3>Hal. ${targetSpread + 1}</h3><p style="font-size:13px;color:#526080;margin-top:8px;">${pages[targetSpread].title}</p>`;
+      } else {
+        leafFrontEl.innerHTML = `<h3>Hal. ${currentSpread + 1}</h3><p style="font-size:13px;color:#526080;margin-top:8px;">${pages[currentSpread].title}</p>`;
+        leafBackEl.innerHTML = `<h3>Hal. ${targetSpread + 2}</h3><p style="font-size:13px;color:#526080;margin-top:8px;">${pages[targetSpread + 1].title}</p>`;
+      }
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          flipLeafEl.classList.add('animating');
+        });
+      });
+
+      setTimeout(() => {
+        currentSpread = targetSpread;
+        renderBooks(false);
+        flipLeafEl.className = 'flip-leaf';
+        isFlipping = false;
+      }, 660);
+    }
+
+    prevBtn.addEventListener('click', () => {
+      if (isMobileView()) goToPage(currentMobilePage - 1, 'prev');
+      else goToPage(currentSpread - 2, 'prev');
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (isMobileView()) goToPage(currentMobilePage + 1, 'next');
+      else goToPage(currentSpread + 2, 'next');
+    });
+
+    chapterSelect.addEventListener('change', (e) => {
+      const idx = Number(e.target.value);
+      const dir = isMobileView()
+        ? (idx >= currentMobilePage ? 'next' : 'prev')
+        : (idx >= currentSpread ? 'next' : 'prev');
+      goToPage(idx, dir);
+    });
+
+    // Keyboard navigation for flipbook
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
+        simMoveLeft = true;
+        simTargetX = null;
+        if (!isFlipping) {
+          if (isMobileView()) goToPage(currentMobilePage - 1, 'prev');
+          else goToPage(currentSpread - 2, 'prev');
+        }
+      } else if (e.key === 'ArrowRight') {
+        simMoveRight = true;
+        simTargetX = null;
+        if (!isFlipping) {
+          if (isMobileView()) goToPage(currentMobilePage + 1, 'next');
+          else goToPage(currentSpread + 2, 'next');
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft') simMoveLeft = false;
+      if (e.key === 'ArrowRight') simMoveRight = false;
+    });
+
+    // Swipe gesture on stage
+    let swipeStartX = null;
+    stageEl.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('canvas') || e.target.closest('button')) return;
+      swipeStartX = e.clientX;
+    });
+
+    stageEl.addEventListener('pointerup', (e) => {
+      if (swipeStartX === null) return;
+      const dx = e.clientX - swipeStartX;
+      swipeStartX = null;
+      if (Math.abs(dx) > 55) {
+        if (dx < 0) {
+          if (isMobileView()) goToPage(currentMobilePage + 1, 'next');
+          else goToPage(currentSpread + 2, 'next');
+        } else {
+          if (isMobileView()) goToPage(currentMobilePage - 1, 'prev');
+          else goToPage(currentSpread - 2, 'prev');
+        }
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      renderBooks(true);
+    });
+
+    // Draw star helper for video & simulator canvases
+    function drawStar(c, x, y, r, color) {
+      c.save();
+      c.translate(x, y);
+      c.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? r : r * 0.48;
+        const ang = (i * Math.PI) / 5 - Math.PI / 2;
+        if (i === 0) c.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+        else c.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+      }
+      c.closePath();
+      c.fillStyle = color;
+      c.fill();
+      c.restore();
+    }
+
+    function renderTutorialVideo(dt) {
+      if (vidPlaying) {
+        vidTime += dt;
+        if (vidTime >= VIDEO_DURATION) vidTime = 0;
+      }
+
+      if (vidTimelineFill) {
+        vidTimelineFill.style.width = `${(vidTime / VIDEO_DURATION) * 100}%`;
+      }
+
+      const pills = document.querySelectorAll('.scene-pill');
+      let activeScene = 0;
+      let captionText = '';
+      if (vidTime < 4.5) {
+        activeScene = 0;
+        captionText = 'Adegan 1: Geser penangkap ke kiri dan kanan untuk bersiap.';
+      } else if (vidTime < 9) {
+        activeScene = 1;
+        captionText = 'Adegan 2: Tangkap Bintang Emas untuk mendapat +10 poin.';
+      } else if (vidTime < 13.5) {
+        activeScene = 2;
+        captionText = 'Adegan 3: Tangkap Bintang Biru Langka untuk bonus +30 poin!';
+      } else {
+        activeScene = 3;
+        captionText = 'Adegan 4: Hindari meteor (-1 nyawa) dan raih Level 2!';
+      }
+
+      pills.forEach((pill, idx) => {
+        pill.classList.toggle('active', idx === activeScene);
+      });
+      if (vidCaptionEl && vidCaptionEl.textContent !== captionText) {
+        vidCaptionEl.textContent = captionText;
+      }
+
+      if (!vidCanvas || !vidCtx) return;
+      const w = vidCanvas.width;
+      const h = vidCanvas.height;
+
+      vidCtx.fillStyle = '#091029';
+      vidCtx.fillRect(0, 0, w, h);
+
+      // Subtle grid / starfield
+      vidCtx.fillStyle = 'rgba(255,255,255,0.45)';
+      for (let i = 0; i < 18; i++) {
+        const sx = ((i * 73 + vidTime * 18) % w);
+        const sy = ((i * 47) % (h - 50));
+        vidCtx.fillRect(sx, sy, 2, 2);
+      }
+
+      // Simulated HUD inside video
+      const simScore = vidTime < 4.5 ? 0 : vidTime < 9 ? 10 : vidTime < 13.5 ? 40 : 100;
+      const simLv = simScore >= 100 ? 2 : 1;
+      const simLives = vidTime >= 15.5 ? 2 : 3;
+
+      vidCtx.fillStyle = 'rgba(255,255,255,0.12)';
+      vidCtx.fillRect(14, 12, w - 28, 30);
+      vidCtx.fillStyle = '#ffd166';
+      vidCtx.font = 'bold 13px system-ui, sans-serif';
+      vidCtx.fillText(`Skor: ${simScore}   |   Level: ${simLv}`, 24, 32);
+      vidCtx.fillStyle = '#ff5d73';
+      vidCtx.fillText('♥'.repeat(simLives) + '♡'.repeat(3 - simLives), w - 82, 32);
+
+      // Animated catcher & falling objects per scene
+      let catcherX = w / 2 + Math.sin(vidTime * 2.4) * 120;
+      if (activeScene === 1) {
+        const p = (vidTime - 4.5) / 4.5;
+        const starX = 280;
+        const starY = 55 + p * 175;
+        catcherX = 280;
+        if (p < 0.85) drawStar(vidCtx, starX, starY, 15, '#ffd166');
+        else {
+          vidCtx.fillStyle = '#ffd166';
+          vidCtx.font = 'bold 18px system-ui, sans-serif';
+          vidCtx.fillText('+10!', starX - 16, starY - 12);
+        }
+      } else if (activeScene === 2) {
+        const p = (vidTime - 9) / 4.5;
+        const rareX = 175;
+        const rareY = 55 + p * 175;
+        catcherX = 175;
+        if (p < 0.85) drawStar(vidCtx, rareX, rareY, 16, '#4cc9f0');
+        else {
+          vidCtx.fillStyle = '#72efdd';
+          vidCtx.font = 'bold 18px system-ui, sans-serif';
+          vidCtx.fillText('+30!', rareX - 16, rareY - 12);
+        }
+      } else if (activeScene === 3) {
+        const p = (vidTime - 13.5) / 4.5;
+        const metX = 240;
+        const metY = 55 + p * 175;
+        catcherX = p < 0.5 ? 240 : 140;
+        vidCtx.beginPath();
+        vidCtx.arc(metX, metY, 15, 0, Math.PI * 2);
+        vidCtx.fillStyle = '#fb5607';
+        vidCtx.fill();
+        if (p > 0.72) {
+          vidCtx.fillStyle = '#72efdd';
+          vidCtx.font = 'bold 17px system-ui, sans-serif';
+          vidCtx.fillText('LEVEL UP!', w / 2 - 42, h / 2);
+        }
+      }
+
+      // Catcher bar
+      const cw = 84;
+      const ch = 18;
+      const cy = h - 42;
+      vidCtx.fillStyle = '#4cc9f0';
+      vidCtx.fillRect(catcherX - cw / 2, cy, cw, ch);
+      vidCtx.fillStyle = '#ffffff';
+      vidCtx.fillRect(catcherX - cw / 2 + 8, cy + 3, cw - 16, 4);
+    }
+
+    function updateSimulator(dt) {
+      if (!simCanvas || !simCtx) return;
+      const w = simCanvas.width;
+      const h = simCanvas.height;
+      const padW = 70;
+      const minX = padW / 2 + 8;
+      const maxX = w - padW / 2 - 8;
+
+      if (simMoveLeft) simPlayerX -= 260 * dt;
+      if (simMoveRight) simPlayerX += 260 * dt;
+      if (simTargetX !== null) {
+        simPlayerX += (simTargetX - simPlayerX) * Math.min(1, dt * 16);
+      }
+      simPlayerX = Math.max(minX, Math.min(maxX, simPlayerX));
+
+      simCtx.fillStyle = '#0d1838';
+      simCtx.fillRect(0, 0, w, h);
+
+      drawStar(simCtx, w * 0.25, 36, 11, '#ffd166');
+      drawStar(simCtx, w * 0.75, 42, 12, '#4cc9f0');
+
+      simCtx.fillStyle = '#72efdd';
+      simCtx.fillRect(simPlayerX - padW / 2, h - 28, padW, 14);
+    }
+
+    // Initial render & animation loop
+    renderBooks(true);
+    let lastTs = performance.now();
+
+    function mainLoop(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      lastTs = now;
+      renderTutorialVideo(dt);
+      updateSimulator(dt);
+      requestAnimationFrame(mainLoop);
+    }
+
+    requestAnimationFrame(mainLoop);
+  </script>
+</body>
+</html>
